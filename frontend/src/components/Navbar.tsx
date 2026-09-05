@@ -1,0 +1,135 @@
+import React from 'react';
+import type { UserRole } from '../types';
+import { Wifi, WifiOff, RefreshCw, GraduationCap, LayoutDashboard, Sparkles, Network, FileSliders, Settings } from 'lucide-react';
+
+interface NavbarProps {
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  role: UserRole;
+  setRole: (role: UserRole) => void;
+  isOnline: boolean;
+  setIsOnline: (online: boolean) => void;
+  offlineQueueCount: number;
+  syncOfflineData: () => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  setActiveTab,
+  role,
+  setRole,
+  isOnline,
+  setIsOnline,
+  offlineQueueCount,
+  syncOfflineData,
+}) => {
+  const navItems = [
+    { id: 'adaptive', label: '1. Adaptive Learning', icon: GraduationCap, badge: 'Core School' },
+    { id: 'dashboard', label: '2. Spatial Dashboard', icon: LayoutDashboard, badge: 'GIS' },
+    { id: 'eco', label: '3. Eco-Learning', icon: Sparkles, badge: 'Badges' },
+    { id: 'systemic', label: '4. Systemic Network', icon: Network, badge: 'Clearinghouse' },
+    { id: 'sandbox', label: '5. Policy Sandbox', icon: FileSliders, badge: 'Sandbox' },
+    { id: 'admin', label: '🛠️ Admin Console', icon: Settings, badge: 'CRUD' },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo & Platform Name */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-teal-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+              ES
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-extrabold text-lg tracking-tight text-slate-900">
+                  EDU-Sandbox
+                </span>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                  ชายแดนใต้
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 hidden sm:block">
+                ระบบนิเวศนวัตกรรมการศึกษาเพื่อลดความเหลื่อมล้ำเชิงพื้นที่
+              </p>
+            </div>
+          </div>
+
+          {/* Right Controls: Offline Sim + Role Switcher */}
+          <div className="flex items-center gap-3">
+            {/* Offline-First PWA Simulator */}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all">
+              <button
+                onClick={() => setIsOnline(!isOnline)}
+                className={`flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded-md transition-colors ${
+                  isOnline
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                }`}
+                title="คลิกเพื่อจำลองสถานะเน็ตหลุด / ออนไลน์ (Offline PWA Simulation)"
+              >
+                {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+                <span>{isOnline ? 'Online' : 'Offline Mode'}</span>
+              </button>
+
+              {offlineQueueCount > 0 && (
+                <button
+                  onClick={syncOfflineData}
+                  className="flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white px-2 py-1 rounded-md shadow-xs animate-pulse cursor-pointer"
+                  title="มีข้อมูลรอซิงค์จากเครื่องออฟไลน์"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Sync ({offlineQueueCount})</span>
+                </button>
+              )}
+            </div>
+
+            {/* Role Switcher */}
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs">
+              <span className="text-slate-400 pl-2 font-medium">สิทธิ์:</span>
+              <select
+                value={role}
+                onChange={(e) => {
+                  const newRole = e.target.value as UserRole;
+                  setRole(newRole);
+                  if (newRole === 'school_admin' || newRole === 'teacher') {
+                    // Quick feedback
+                  }
+                }}
+                className="bg-white text-slate-800 font-semibold px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="student">🎓 นักเรียน (Student)</option>
+                <option value="teacher">🏫 ครู/ผู้บริหาร (School Admin)</option>
+                <option value="policy_maker">🏛️ ผู้กำหนดนโยบาย (Policy Maker)</option>
+                <option value="school_admin">⚙️ ผู้ดูแลระบบ (Super Admin)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Tab Navigation */}
+        <nav className="flex space-x-1 sm:space-x-4 overflow-x-auto py-2 border-t border-slate-100 scrollbar-none">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-blue-600 text-white shadow-sm shadow-blue-200'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
+  );
+};

@@ -1,0 +1,89 @@
+export type UserRole = 'student' | 'teacher' | 'school_admin' | 'policy_maker';
+
+export interface School {
+  id: string;
+  code: string;
+  name: string;
+  province: string;
+  district: string;
+  isCoreSchool: boolean;
+  studentCount: number;
+  dropoutRiskRate: number; // percentage
+  masteryAvg: number; // percentage
+  lat: number;
+  lng: number;
+}
+
+export interface CompetencyNode {
+  id: string;
+  code: string;
+  title: string;
+  titleMsa?: string; // Melayu translation
+  category: 'academic' | 'vocational' | 'life_skill' | 'local_culture';
+  gradeLevel: number;
+  description: string;
+  prerequisites: string[];
+  status: 'locked' | 'available' | 'in_progress' | 'mastered' | 'remedial';
+  masteryScore?: number;
+}
+
+export interface StudentRiskProfile {
+  id: string;
+  studentNameMasked: string; // PDPA pseudonymized
+  studentCode: string;
+  schoolName: string;
+  province: string;
+  attendanceRate: number;
+  povertyScore: number; // 0 - 100
+  distanceKm: number;
+  riskLevel: 'low' | 'medium' | 'high' | 'critical';
+  riskFactors: string[];
+  interventionStatus: 'pending' | 'in_action' | 'resolved';
+  assignedAgency: string;
+}
+
+export interface EcoBadge {
+  id: string;
+  code: string;
+  name: string;
+  category: 'local_wisdom' | 'digital_maker' | 'multicultural_living' | 'vocational_craft';
+  issuer: string;
+  criteria: string;
+  icon: string;
+  color: string;
+  earnedCount: number;
+}
+
+export interface CommunityMentor {
+  id: string;
+  name: string;
+  expertise: string;
+  community: string;
+  province: string;
+  contactable: boolean;
+  activeProjects: number;
+}
+
+export interface SharedResource {
+  id: string;
+  title: string;
+  type: 'teacher' | 'lab' | 'mobile_van' | 'kit';
+  ownerSchool: string;
+  description: string;
+  availabilityDays: string[];
+  status: 'available' | 'booked' | 'maintenance';
+}
+
+export interface SandboxMeasure {
+  id: string;
+  code: string;
+  title: string;
+  targetIssue: string;
+  regulationWaived: string;
+  hypothesis: string;
+  status: 'active_pilot' | 'evaluating' | 'ready_for_policy';
+  pilotSchoolsCount: number;
+  treatmentPerformance: number;
+  controlPerformance: number;
+  dropoutReductionPct: number;
+}
