@@ -13,6 +13,11 @@ export interface School {
   lat: number;
   lng: number;
   status?: 'active' | 'disabled';
+  affiliation?: string;
+  directorName?: string;
+  coordinatorName?: string;
+  levels?: string;
+  innovationFocus?: string;
 }
 
 export interface CompetencyNode {
