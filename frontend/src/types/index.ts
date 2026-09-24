@@ -12,6 +12,7 @@ export interface School {
   masteryAvg: number; // percentage
   lat: number;
   lng: number;
+  status?: 'active' | 'disabled';
 }
 
 export interface CompetencyNode {

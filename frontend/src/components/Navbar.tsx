@@ -47,11 +47,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   EDU-Sandbox
                 </span>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                  ชายแดนใต้
+                  จ.นราธิวาส (Sandbox)
                 </span>
               </div>
               <p className="text-xs text-slate-500 hidden sm:block">
-                ระบบนิเวศนวัตกรรมการศึกษาเพื่อลดความเหลื่อมล้ำเชิงพื้นที่
+                ระบบนิเวศนวัตกรรมการศึกษาเพื่อลดความเหลื่อมล้ำเชิงพื้นที่ (ปัตตานี/ยะลารอการเข้าร่วม)
               </p>
             </div>
           </div>

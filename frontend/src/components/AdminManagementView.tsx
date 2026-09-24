@@ -345,15 +345,22 @@ export const AdminManagementView: React.FC<Props> = ({
                       จ.{school.province} (อ.{school.district})
                     </td>
                     <td className="px-3 py-3">
-                      {school.isCoreSchool ? (
-                        <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">
-                          ★ Core School (แกนนำ)
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px]">
-                          Satellite (เครือข่าย)
-                        </span>
-                      )}
+                      <div className="flex flex-col gap-1 items-start">
+                        {school.isCoreSchool ? (
+                          <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">
+                            ★ Core School (แกนนำ)
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px]">
+                            Satellite (เครือข่าย)
+                          </span>
+                        )}
+                        {school.status === 'disabled' && (
+                          <span className="px-1.5 py-0.2 rounded text-[9px] bg-slate-200 text-slate-600 font-semibold">
+                            รอเข้าร่วม (Disabled)
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-3 py-3 text-right font-mono font-semibold">
                       {school.studentCount} คน
@@ -849,9 +856,9 @@ export const AdminManagementView: React.FC<Props> = ({
                     onChange={(e) => setNewSchoolProvince(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300"
                   >
-                    <option value="นราธิวาส">นราธิวาส</option>
-                    <option value="ปัตตานี">ปัตตานี</option>
-                    <option value="ยะลา">ยะลา</option>
+                    <option value="นราธิวาส">นราธิวาส (Active Pilot)</option>
+                    <option value="ปัตตานี" disabled>ปัตตานี (ยังไม่เปิดรับ / Disabled)</option>
+                    <option value="ยะลา" disabled>ยะลา (ยังไม่เปิดรับ / Disabled)</option>
                   </select>
                 </div>
 

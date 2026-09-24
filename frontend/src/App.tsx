@@ -173,7 +173,7 @@ export function App() {
           <div className="flex items-center gap-2">
             <span className="font-extrabold text-slate-800">EDU-Sandbox Platform</span>
             <span>•</span>
-            <span>จังหวัดชายแดนภาคใต้ (นราธิวาส • ปัตตานี • ยะลา)</span>
+            <span>จังหวัดนราธิวาส (พื้นที่นำร่อง • ปัตตานีและยะลารอการเข้าร่วม)</span>
           </div>
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1 text-slate-600">
