@@ -4,7 +4,9 @@ import type {
   School, 
   StudentRiskProfile, 
   SharedResource, 
-  EcoBadge
+  EcoBadge,
+  LifePathwayStudent,
+  CommunityLearningSpace
 } from '../types';
 import { 
   Lock, 
@@ -17,7 +19,9 @@ import {
   Save, 
   CheckCircle2, 
   Users, 
-  Download
+  Download,
+  MapPin,
+  Target
 } from 'lucide-react';
 
 interface Props {
@@ -32,6 +36,10 @@ interface Props {
   setResources: React.Dispatch<React.SetStateAction<SharedResource[]>>;
   badges: EcoBadge[];
   setBadges: React.Dispatch<React.SetStateAction<EcoBadge[]>>;
+  cohortStudents: LifePathwayStudent[];
+  setCohortStudents: React.Dispatch<React.SetStateAction<LifePathwayStudent[]>>;
+  learningSpaces: CommunityLearningSpace[];
+  setLearningSpaces: React.Dispatch<React.SetStateAction<CommunityLearningSpace[]>>;
 }
 
 export const OfficerDataEntryView: React.FC<Props> = ({
@@ -46,8 +54,12 @@ export const OfficerDataEntryView: React.FC<Props> = ({
   setResources,
   badges,
   setBadges,
+  cohortStudents,
+  setCohortStudents,
+  learningSpaces,
+  setLearningSpaces,
 }) => {
-  const [activeFormTab, setActiveFormTab] = useState<'school' | 'ews' | 'resource' | 'badge'>('school');
+  const [activeFormTab, setActiveFormTab] = useState<'school' | 'ews' | 'resource' | 'badge' | 'cohort' | 'space'>('school');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -319,6 +331,107 @@ export const OfficerDataEntryView: React.FC<Props> = ({
     setEvidenceNotes('');
   };
 
+  // =========================================================================
+  // FORM 5: Cohort 800 Life Pathway Student Entry States
+  // =========================================================================
+  const [cohortRawName, setCohortRawName] = useState('');
+  const [cohortSchool, setCohortSchool] = useState(schools[0]?.name || 'โรงเรียนนราธิวาส');
+  const [cohortGrade, setCohortGrade] = useState('ม.2');
+  const [cohortPreScore, setCohortPreScore] = useState<number>(55);
+  const [cohortPostScore, setCohortPostScore] = useState<number>(82);
+  const [cohortAcademic, setCohortAcademic] = useState<number>(75);
+  const [cohortVocational, setCohortVocational] = useState<number>(85);
+  const [cohortLifeSkill, setCohortLifeSkill] = useState<number>(85);
+  const [cohortBilingual, setCohortBilingual] = useState<number>(80);
+  const [cohortHopeIndex, setCohortHopeIndex] = useState<number>(85);
+  const [cohortCareerGoal, setCohortCareerGoal] = useState('');
+  const [cohortProjectTitle, setCohortProjectTitle] = useState('');
+
+  const handleSaveCohortStudent = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cohortRawName.trim()) {
+      alert('กรุณากรอกชื่อผู้เรียน');
+      return;
+    }
+
+    const parts = cohortRawName.trim().split(' ');
+    const masked = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.***` : `${parts[0].slice(0, 3)}***`;
+    const targetSchool = schools.find((s) => s.name === cohortSchool);
+
+    const newStudent: LifePathwayStudent = {
+      id: `cohort-${Date.now()}`,
+      studentCode: `NARA-STD-${Math.floor(100 + Math.random() * 900)}`,
+      nameMasked: masked,
+      schoolName: cohortSchool,
+      district: targetSchool?.district || 'เมืองนราธิวาส',
+      grade: cohortGrade,
+      preScore: Number(cohortPreScore),
+      postScore: Number(cohortPostScore),
+      competencies4D: {
+        academic: Number(cohortAcademic),
+        vocational: Number(cohortVocational),
+        lifeSkill: Number(cohortLifeSkill),
+        bilingual: Number(cohortBilingual),
+      },
+      hopeIndex: Number(cohortHopeIndex),
+      careerGoal: cohortCareerGoal || 'ผู้ประกอบการดิจิทัลชุมชนและนวัตกรท้องถิ่น',
+      hasPathwayPlan: true,
+      communityProjectTitle: cohortProjectTitle || 'โครงงานประยุกต์ใช้องค์ความรู้เพื่อพัฒนาชุมชน',
+      status: 'active',
+    };
+
+    setCohortStudents((prev) => [newStudent, ...prev]);
+    showToast(`บันทึกข้อมูลผู้เรียนในกลุ่มเป้าหมาย 800 คน (รหัส ${newStudent.studentCode}) สำเร็จ`);
+    setCohortRawName('');
+    setCohortCareerGoal('');
+    setCohortProjectTitle('');
+  };
+
+  // =========================================================================
+  // FORM 6: Community Learning Space Entry States
+  // =========================================================================
+  const [spaceTitle, setSpaceTitle] = useState('');
+  const [spaceDimension, setSpaceDimension] = useState<CommunityLearningSpace['dimension']>('local_craft');
+  const [spaceDistrict, setSpaceDistrict] = useState('เมืองนราธิวาส');
+  const [spaceLocation, setSpaceLocation] = useState('');
+  const [spaceMentor, setSpaceMentor] = useState('');
+  const [spaceArtifacts, setSpaceArtifacts] = useState('');
+  const [spaceCurriculum, setSpaceCurriculum] = useState('');
+  const [spaceVisitors, setSpaceVisitors] = useState<number>(500);
+
+  const handleSaveLearningSpace = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!spaceTitle.trim()) {
+      alert('กรุณากรอกชื่อแหล่งเรียนรู้หรือทุนชุมชน');
+      return;
+    }
+
+    const newSpace: CommunityLearningSpace = {
+      id: `space-${Date.now()}`,
+      code: `SPACE-${spaceDistrict.substring(0, 3).toUpperCase()}-${Math.floor(10 + Math.random() * 90)}`,
+      title: spaceTitle,
+      dimension: spaceDimension,
+      district: spaceDistrict,
+      locationDescription: spaceLocation || `อำเภอ${spaceDistrict} จังหวัดนราธิวาส`,
+      lat: 6.4255 + (Math.random() - 0.5) * 0.3,
+      lng: 101.8253 + (Math.random() - 0.5) * 0.3,
+      mentorName: spaceMentor || 'ปราชญ์ชาวบ้านและผู้นำชุมชน',
+      keyArtifacts: spaceArtifacts ? spaceArtifacts.split(',').map((s) => s.trim()) : ['ภูมิปัญญาท้องถิ่น'],
+      curriculumLinks: spaceCurriculum ? spaceCurriculum.split(',').map((s) => s.trim()) : ['สาระการเรียนรู้ท้องถิ่น'],
+      annualStudentVisitors: Number(spaceVisitors),
+      schoolPartnerCount: Math.floor(Math.random() * 6) + 4,
+      status: 'verified',
+    };
+
+    setLearningSpaces((prev) => [newSpace, ...prev]);
+    showToast(`บันทึกแหล่งเรียนรู้ 12 มิติ "${spaceTitle}" เข้าสู่ทำเนียบทุนชุมชนสำเร็จ`);
+    setSpaceTitle('');
+    setSpaceLocation('');
+    setSpaceMentor('');
+    setSpaceArtifacts('');
+    setSpaceCurriculum('');
+  };
+
   // Export Data Handler
   const handleExportData = () => {
     const exportData = {
@@ -330,17 +443,19 @@ export const OfficerDataEntryView: React.FC<Props> = ({
       studentRisks,
       sharedResources: resources,
       ecoBadges: badges,
+      cohort800Students: cohortStudents,
+      communityLearningSpaces: learningSpaces,
     };
 
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportData, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `EDU-Sandbox-Narathiwat-Data-${Date.now()}.json`);
+    downloadAnchor.setAttribute('download', `EDU-Sandbox-Narathiwat-Full-DSS-Data-${Date.now()}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
 
-    showToast('ดาวน์โหลดสำเนาข้อมูลสถานศึกษาและ EWS จ.นราธิวาส (JSON) สำเร็จ');
+    showToast('ดาวน์โหลดสำเนาฐานข้อมูลเต็มรูปแบบ (โรงเรียน, EWS, Cohort 800, แหล่งเรียนรู้ 12 มิติ) สำเร็จ');
   };
 
   // =========================================================================
@@ -526,7 +641,31 @@ export const OfficerDataEntryView: React.FC<Props> = ({
           }`}
         >
           <Award className="w-4 h-4" />
-          <span>4. ออกเหรียญสมรรถนะดิจิทัล ({badges.length})</span>
+          <span>4. ออกเหรียญสมรรถนะ ({badges.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveFormTab('cohort')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+            activeFormTab === 'cohort'
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Target className="w-4 h-4" />
+          <span>5. ผู้เรียนเป้าหมาย 800 คน & แผนชีวิต ({cohortStudents.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveFormTab('space')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+            activeFormTab === 'space'
+              ? 'bg-emerald-700 text-white shadow-md shadow-emerald-200'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <MapPin className="w-4 h-4" />
+          <span>6. ทุนชุมชนและแหล่งเรียนรู้ ({learningSpaces.length})</span>
         </button>
       </div>
 
@@ -1337,6 +1476,411 @@ export const OfficerDataEntryView: React.FC<Props> = ({
                 <p className="text-[11px] text-amber-700 font-semibold pt-1">
                   ผู้ออกเหรียญ: {bg.issuer}
                 </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* TAB 5: COHORT 800 LIFE PATHWAY FORM */}
+      {/* =================================================================== */}
+      {activeFormTab === 'cohort' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={handleSaveCohortStudent}
+            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6"
+          >
+            <div className="border-b border-slate-100 pb-3">
+              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
+                <Target className="w-5 h-5 text-indigo-600" />
+                <span>บันทึกข้อมูลผู้เรียนกลุ่มเป้าหมายวิจัย 800 คน และแผนเส้นทางชีวิต (Life Pathway Plan)</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                ติดตามผลลัพธ์ระดับผู้เรียนตามสัญญาโครงการวิจัย มนร./บพท. (คะแนนก่อน-หลัง, สมรรถนะ 4 มิติ และดัชนีความหวัง)
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  ชื่อ-สกุล ผู้เรียน (ระบบจะ Masking อัตโนมัติ) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={cohortRawName}
+                  onChange={(e) => setCohortRawName(e.target.value)}
+                  placeholder="เช่น ด.ช. มูฮัมหมัด ซัยฟุลลอฮ์"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  โรงเรียนที่สังกัด *
+                </label>
+                <select
+                  value={cohortSchool}
+                  onChange={(e) => setCohortSchool(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                >
+                  {schools.map((s) => (
+                    <option key={s.id} value={s.name}>
+                      {s.name} ({s.district})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  ระดับชั้น
+                </label>
+                <select
+                  value={cohortGrade}
+                  onChange={(e) => setCohortGrade(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                >
+                  <option value="ป.6">ประถมศึกษาปีที่ 6</option>
+                  <option value="ม.1">มัธยมศึกษาปีที่ 1</option>
+                  <option value="ม.2">มัธยมศึกษาปีที่ 2</option>
+                  <option value="ม.3">มัธยมศึกษาปีที่ 3</option>
+                  <option value="ม.4">มัธยมศึกษาปีที่ 4</option>
+                  <option value="ม.5">มัธยมศึกษาปีที่ 5</option>
+                  <option value="ม.6">มัธยมศึกษาปีที่ 6</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  คะแนนก่อนเรียน (Pre-test)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={cohortPreScore}
+                  onChange={(e) => setCohortPreScore(Number(e.target.value))}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  คะแนนหลังเรียน (Post-test)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={cohortPostScore}
+                  onChange={(e) => setCohortPostScore(Number(e.target.value))}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  ดัชนีความหวังและแรงจูงใจ (Hope Index 0-100)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={cohortHopeIndex}
+                  onChange={(e) => setCohortHopeIndex(Number(e.target.value))}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            {/* 4-Dimension Competencies */}
+            <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 space-y-3">
+              <h4 className="text-xs font-bold text-indigo-950">
+                คะแนนประเมินสมรรถนะ 4 มิติ (เต็ม 100 คะแนน)
+              </h4>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">1. วิชาการ</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={cohortAcademic}
+                    onChange={(e) => setCohortAcademic(Number(e.target.value))}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">2. ทักษะอาชีพ</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={cohortVocational}
+                    onChange={(e) => setCohortVocational(Number(e.target.value))}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">3. ทักษะชีวิต</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={cohortLifeSkill}
+                    onChange={(e) => setCohortLifeSkill(Number(e.target.value))}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">4. สองภาษา</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={cohortBilingual}
+                    onChange={(e) => setCohortBilingual(Number(e.target.value))}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Life Pathway Plan & Community Project */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  เป้าหมายเส้นทางอาชีพและอนาคต (Career Goal)
+                </label>
+                <input
+                  type="text"
+                  value={cohortCareerGoal}
+                  onChange={(e) => setCohortCareerGoal(e.target.value)}
+                  placeholder="เช่น นักพัฒนา IoT เกษตรอัจฉริยะ, นักออกแบบลายผ้าบาติก"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  ชิ้นงาน / โครงงานพัฒนาชุมชนจริง
+                </label>
+                <input
+                  type="text"
+                  value={cohortProjectTitle}
+                  onChange={(e) => setCohortProjectTitle(e.target.value)}
+                  placeholder="เช่น ระบบรดน้ำแปลงเกษตรอัตโนมัติ, การแปรรูปผลิตภัณฑ์ท้องถิ่น"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end">
+              <button
+                type="submit"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-200 transition-all cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                <span>บันทึกผู้เรียนเข้าสู่กลุ่มเป้าหมาย 800 คน</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Student Cohort Table */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <h3 className="font-bold text-sm text-slate-900">
+              รายชื่อผู้เรียนกลุ่มเป้าหมายที่บันทึกแล้ว ({cohortStudents.length} คน)
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-600">
+                <thead className="bg-slate-50 text-slate-700 font-bold border-y border-slate-200 uppercase">
+                  <tr>
+                    <th className="py-2.5 px-3">รหัส / ชื่อผู้เรียน</th>
+                    <th className="py-2.5 px-3">โรงเรียน</th>
+                    <th className="py-2.5 px-3 text-center">ก่อน ➔ หลัง</th>
+                    <th className="py-2.5 px-3 text-center">ดัชนีความหวัง</th>
+                    <th className="py-2.5 px-3">เป้าหมายเส้นทางชีวิต</th>
+                    <th className="py-2.5 px-3">โครงงานชุมชน</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {cohortStudents.map((st) => (
+                    <tr key={st.id} className="hover:bg-slate-50">
+                      <td className="py-2.5 px-3 font-semibold text-slate-900">
+                        {st.nameMasked}
+                        <span className="block text-[10px] font-mono text-slate-400">{st.studentCode}</span>
+                      </td>
+                      <td className="py-2.5 px-3 font-medium text-slate-800">{st.schoolName}</td>
+                      <td className="py-2.5 px-3 text-center font-bold">
+                        <span className="text-slate-400">{st.preScore}</span>
+                        <span className="mx-1 text-slate-300">➔</span>
+                        <span className="text-emerald-600">{st.postScore}</span>
+                      </td>
+                      <td className="py-2.5 px-3 text-center font-semibold text-amber-700">
+                        ⭐ {st.hopeIndex}/100
+                      </td>
+                      <td className="py-2.5 px-3 text-blue-700 font-semibold">{st.careerGoal}</td>
+                      <td className="py-2.5 px-3 truncate max-w-[200px]" title={st.communityProjectTitle}>
+                        {st.communityProjectTitle}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* TAB 6: COMMUNITY LEARNING SPACES FORM */}
+      {/* =================================================================== */}
+      {activeFormTab === 'space' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={handleSaveLearningSpace}
+            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6"
+          >
+            <div className="border-b border-slate-100 pb-3">
+              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-emerald-700" />
+                <span>บันทึกทุนชุมชน แหล่งเรียนรู้ และปราชญ์ท้องถิ่น 12 มิติ (Community Capital Spaces)</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                ขึ้นทะเบียนแหล่งเรียนรู้ชุมชนเพื่อให้นักเรียนและสถานศึกษาในจังหวัดนราธิวาสเชื่อมโยงสู่หลักสูตร
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="md:col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  ชื่อแหล่งเรียนรู้ / ทุนชุมชน *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={spaceTitle}
+                  onChange={(e) => setSpaceTitle(e.target.value)}
+                  placeholder="เช่น ศูนย์เรียนรู้เรือกอและบ้านทอน, ป่าพรุโต๊ะแดง"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  มิติการเรียนรู้
+                </label>
+                <select
+                  value={spaceDimension}
+                  onChange={(e) => setSpaceDimension(e.target.value as any)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-white"
+                >
+                  <option value="local_craft">ภูมิปัญญางานฝีมือ/บาติก/เรือกอและ</option>
+                  <option value="history">ประวัติศาสตร์/เมืองเก่ามะนารอ</option>
+                  <option value="natural_peat_swamp">ป่าพรุ/นิเวศธรรมชาติ</option>
+                  <option value="marine_fishery">ประมงชายฝั่ง/แปรรูปอาหารฮาลาล</option>
+                  <option value="science_hub">วิทยาศาสตร์และเทคโนโลยี</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  อำเภอที่ตั้ง
+                </label>
+                <select
+                  value={spaceDistrict}
+                  onChange={(e) => setSpaceDistrict(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-white"
+                >
+                  {narathiwatDistricts.map((d) => (
+                    <option key={d} value={d}>
+                      อ. {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  ปราชญ์ชุมชน / วิทยากรผู้ดูแล
+                </label>
+                <input
+                  type="text"
+                  value={spaceMentor}
+                  onChange={(e) => setSpaceMentor(e.target.value)}
+                  placeholder="เช่น ปราชญ์ช่างศิลป์เรือกอและบ้านทอน"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+
+              <div className="md:col-span-3">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  คำอธิบายสถานที่และที่ตั้ง
+                </label>
+                <input
+                  type="text"
+                  value={spaceLocation}
+                  onChange={(e) => setSpaceLocation(e.target.value)}
+                  placeholder="เช่น หมู่ที่ 5 ต.โคกเคียน อ.เมือง จ.นราธิวาส"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  องค์ความรู้ / ชิ้นงานสำคัญ (คั่นด้วยเครื่องหมายจุลภาค ,)
+                </label>
+                <input
+                  type="text"
+                  value={spaceArtifacts}
+                  onChange={(e) => setSpaceArtifacts(e.target.value)}
+                  placeholder="เช่น การต่อเรือกอและ, การจักสานกระจูด, ลายกนกมลายู"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  จำนวนผู้เรียนเข้าใช้ต่อปี (คน-ครั้ง)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={spaceVisitors}
+                  onChange={(e) => setSpaceVisitors(Number(e.target.value))}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end">
+              <button
+                type="submit"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md shadow-emerald-200 transition-all cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>บันทึกเข้าสู่ทำเนียบทุนชุมชน 12 มิติ</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Learning Spaces Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {learningSpaces.map((sp) => (
+              <div key={sp.id} className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">
+                    {sp.code}
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    👥 {sp.annualStudentVisitors.toLocaleString()} คน-ครั้ง/ปี
+                  </span>
+                </div>
+                <h4 className="font-bold text-xs text-slate-900">{sp.title}</h4>
+                <p className="text-[11px] text-slate-500">{sp.locationDescription}</p>
+                <p className="text-[10px] text-emerald-700 font-semibold">ปราชญ์: {sp.mentorName}</p>
               </div>
             ))}
           </div>

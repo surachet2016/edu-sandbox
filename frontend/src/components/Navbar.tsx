@@ -12,7 +12,8 @@ import {
   Settings, 
   FileEdit,
   LogIn,
-  LogOut
+  LogOut,
+  BrainCircuit
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -48,6 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'eco', label: '3. Eco-Learning', icon: Sparkles, badge: 'Badges' },
     { id: 'systemic', label: '4. Systemic Network', icon: Network, badge: 'Clearinghouse' },
     { id: 'sandbox', label: '5. Policy Sandbox', icon: FileSliders, badge: 'Sandbox' },
+    { id: 'dss', label: '🏛️ DSS ผู้บริหาร', icon: BrainCircuit, badge: 'Executive' },
     { id: 'entry', label: '📝 ป้อนข้อมูล (Data Entry)', icon: FileEdit, badge: 'Officer' },
     { id: 'admin', label: '🛠️ Admin Console', icon: Settings, badge: 'CRUD' },
   ];

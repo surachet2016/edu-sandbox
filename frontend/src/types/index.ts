@@ -105,3 +105,66 @@ export interface SandboxMeasure {
   controlPerformance: number;
   dropoutReductionPct: number;
 }
+
+export interface LifePathwayStudent {
+  id: string;
+  studentCode: string;
+  nameMasked: string;
+  schoolName: string;
+  district: string;
+  grade: string;
+  preScore: number;
+  postScore: number;
+  competencies4D: {
+    academic: number;
+    vocational: number;
+    lifeSkill: number;
+    bilingual: number;
+  };
+  hopeIndex: number; // 0 - 100
+  careerGoal: string;
+  hasPathwayPlan: boolean;
+  communityProjectTitle: string;
+  status: 'active' | 'graduated' | 'monitored';
+}
+
+export interface CommunityLearningSpace {
+  id: string;
+  code: string;
+  title: string;
+  dimension: 'local_craft' | 'history' | 'natural_peat_swamp' | 'bilingual' | 'marine_fishery' | 'science_hub';
+  district: string;
+  locationDescription: string;
+  lat: number;
+  lng: number;
+  mentorName: string;
+  keyArtifacts: string[];
+  curriculumLinks: string[];
+  annualStudentVisitors: number;
+  schoolPartnerCount: number;
+  status: 'verified' | 'in_development';
+}
+
+export interface EcosystemDimensionMetric {
+  dimensionNumber: number;
+  name: string;
+  nameEn: string;
+  score: number; // 0 - 100
+  status: 'healthy' | 'moderate' | 'critical';
+  keyIssues: string[];
+  policyActionNeeded: string;
+}
+
+export interface DSSPolicyScenario {
+  id: string;
+  title: string;
+  targetPillar: string;
+  budgetMln: number;
+  expectedDropoutReductionPct: number;
+  expectedCompetencyGainPct: number;
+  affectedStudentsCount: number;
+  recommendationScore: number;
+  pros: string[];
+  risks: string[];
+}
+

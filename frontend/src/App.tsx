@@ -9,12 +9,19 @@ import {
   initialResources, 
   initialSandboxMeasures 
 } from './mock/data';
+import { 
+  initial12Dimensions, 
+  initialCohortStudents, 
+  initialLearningSpaces, 
+  initialDSSScenarios 
+} from './mock/ecosystemData';
 import { Navbar } from './components/Navbar';
 import { AdaptiveLearningView } from './components/AdaptiveLearningView';
 import { SpatialDashboardView } from './components/SpatialDashboardView';
 import { EcoLearningView } from './components/EcoLearningView';
 import { SystemicInnovationView } from './components/SystemicInnovationView';
 import { PolicySandboxView } from './components/PolicySandboxView';
+import { ExecutiveDSSView } from './components/ExecutiveDSSView';
 import { AdminManagementView } from './components/AdminManagementView';
 import { OfficerDataEntryView } from './components/OfficerDataEntryView';
 import { OfficerLoginModal } from './components/OfficerLoginModal';
@@ -39,6 +46,12 @@ export function App() {
   const [mentors] = useState(initialMentors);
   const [resources, setResources] = useState(initialResources);
   const [measures, setMeasures] = useState(initialSandboxMeasures);
+
+  // States for 12 Dimensions & Executive DSS
+  const [dimensions] = useState(initial12Dimensions);
+  const [cohortStudents, setCohortStudents] = useState(initialCohortStudents);
+  const [learningSpaces, setLearningSpaces] = useState(initialLearningSpaces);
+  const [dssScenarios] = useState(initialDSSScenarios);
 
   // Output 1 handler: update competency node score & status
   const handleUpdateCompetency = (nodeId: string, score: number, status: CompetencyNode['status']) => {
@@ -177,6 +190,17 @@ export function App() {
           <PolicySandboxView measures={measures} />
         )}
 
+        {activeTab === 'dss' && (
+          <ExecutiveDSSView
+            dimensions={dimensions}
+            cohortStudents={cohortStudents}
+            learningSpaces={learningSpaces}
+            dssScenarios={dssScenarios}
+            schools={schools}
+            studentRisks={studentRisks}
+          />
+        )}
+
         {activeTab === 'entry' && (
           <OfficerDataEntryView
             currentOfficer={currentOfficer}
@@ -190,6 +214,10 @@ export function App() {
             setResources={setResources}
             badges={badges}
             setBadges={setBadges}
+            cohortStudents={cohortStudents}
+            setCohortStudents={setCohortStudents}
+            learningSpaces={learningSpaces}
+            setLearningSpaces={setLearningSpaces}
           />
         )}
 
