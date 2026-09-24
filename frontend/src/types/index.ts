@@ -1,5 +1,17 @@
 export type UserRole = 'student' | 'teacher' | 'school_admin' | 'policy_maker';
 
+export interface OfficerUser {
+  id: string;
+  name: string;
+  username: string;
+  role: 'research_lead' | 'school_director' | 'coordinator_teacher' | 'area_supervisor' | 'system_admin';
+  roleTitle: string;
+  organization: string;
+  schoolName?: string;
+  email: string;
+  avatarUrl?: string;
+}
+
 export interface School {
   id: string;
   code: string;

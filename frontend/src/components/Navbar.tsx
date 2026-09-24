@@ -1,6 +1,19 @@
 import React from 'react';
-import type { UserRole } from '../types';
-import { Wifi, WifiOff, RefreshCw, GraduationCap, LayoutDashboard, Sparkles, Network, FileSliders, Settings } from 'lucide-react';
+import type { UserRole, OfficerUser } from '../types';
+import { 
+  Wifi, 
+  WifiOff, 
+  RefreshCw, 
+  GraduationCap, 
+  LayoutDashboard, 
+  Sparkles, 
+  Network, 
+  FileSliders, 
+  Settings, 
+  FileEdit,
+  LogIn,
+  LogOut
+} from 'lucide-react';
 
 interface NavbarProps {
   activeTab: string;
@@ -11,6 +24,9 @@ interface NavbarProps {
   setIsOnline: (online: boolean) => void;
   offlineQueueCount: number;
   syncOfflineData: () => void;
+  currentOfficer: OfficerUser | null;
+  onOpenLoginModal: () => void;
+  onLogout: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -22,6 +38,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   setIsOnline,
   offlineQueueCount,
   syncOfflineData,
+  currentOfficer,
+  onOpenLoginModal,
+  onLogout,
 }) => {
   const navItems = [
     { id: 'adaptive', label: '1. Adaptive Learning', icon: GraduationCap, badge: 'Core School' },
@@ -29,6 +48,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'eco', label: '3. Eco-Learning', icon: Sparkles, badge: 'Badges' },
     { id: 'systemic', label: '4. Systemic Network', icon: Network, badge: 'Clearinghouse' },
     { id: 'sandbox', label: '5. Policy Sandbox', icon: FileSliders, badge: 'Sandbox' },
+    { id: 'entry', label: '📝 ป้อนข้อมูล (Data Entry)', icon: FileEdit, badge: 'Officer' },
     { id: 'admin', label: '🛠️ Admin Console', icon: Settings, badge: 'CRUD' },
   ];
 
@@ -56,10 +76,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Right Controls: Offline Sim + Role Switcher */}
-          <div className="flex items-center gap-3">
+          {/* Right Controls: Offline Sim + Role Switcher + Officer Login */}
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Offline-First PWA Simulator */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all">
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-all">
               <button
                 onClick={() => setIsOnline(!isOnline)}
                 className={`flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded-md transition-colors ${
@@ -70,7 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 title="คลิกเพื่อจำลองสถานะเน็ตหลุด / ออนไลน์ (Offline PWA Simulation)"
               >
                 {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
-                <span>{isOnline ? 'Online' : 'Offline Mode'}</span>
+                <span>{isOnline ? 'Online' : 'Offline'}</span>
               </button>
 
               {offlineQueueCount > 0 && (
@@ -85,24 +105,53 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
+            {/* Officer Login / Profile Badge */}
+            {currentOfficer ? (
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200 text-xs">
+                <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                  {currentOfficer.name[0]}
+                </div>
+                <div className="hidden lg:block text-left">
+                  <div className="font-bold text-slate-800 text-xs leading-none">
+                    {currentOfficer.name}
+                  </div>
+                  <div className="text-[10px] text-blue-700 font-medium leading-tight mt-0.5">
+                    {currentOfficer.roleTitle}
+                  </div>
+                </div>
+                <button
+                  onClick={onLogout}
+                  title="ออกจากระบบเจ้าหน้าที่"
+                  className="p-1 rounded-md hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={onOpenLoginModal}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>เข้าสู่ระบบเจ้าหน้าที่</span>
+              </button>
+            )}
+
             {/* Role Switcher */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs">
+            <div className="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs">
               <span className="text-slate-400 pl-2 font-medium">สิทธิ์:</span>
               <select
                 value={role}
                 onChange={(e) => {
                   const newRole = e.target.value as UserRole;
                   setRole(newRole);
-                  if (newRole === 'school_admin' || newRole === 'teacher') {
-                    // Quick feedback
-                  }
                 }}
-                className="bg-white text-slate-800 font-semibold px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="bg-white text-slate-800 font-semibold px-2 py-1 rounded-lg border border-slate-200 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 text-[11px]"
               >
-                <option value="student">🎓 นักเรียน (Student)</option>
-                <option value="teacher">🏫 ครู/ผู้บริหาร (School Admin)</option>
-                <option value="policy_maker">🏛️ ผู้กำหนดนโยบาย (Policy Maker)</option>
-                <option value="school_admin">⚙️ ผู้ดูแลระบบ (Super Admin)</option>
+                <option value="student">🎓 นักเรียน</option>
+                <option value="teacher">🏫 ครู/ผู้บริหาร</option>
+                <option value="policy_maker">🏛️ กศจ./นโยบาย</option>
+                <option value="school_admin">⚙️ ผู้ดูแลระบบ</option>
               </select>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { UserRole, CompetencyNode } from './types';
+import type { UserRole, CompetencyNode, OfficerUser } from './types';
 import { 
   initialSchools, 
   initialCompetencies, 
@@ -16,6 +16,8 @@ import { EcoLearningView } from './components/EcoLearningView';
 import { SystemicInnovationView } from './components/SystemicInnovationView';
 import { PolicySandboxView } from './components/PolicySandboxView';
 import { AdminManagementView } from './components/AdminManagementView';
+import { OfficerDataEntryView } from './components/OfficerDataEntryView';
+import { OfficerLoginModal } from './components/OfficerLoginModal';
 import { ShieldCheck } from 'lucide-react';
 
 export function App() {
@@ -24,6 +26,10 @@ export function App() {
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [offlineLogs, setOfflineLogs] = useState<string[]>([]);
   const [syncToast, setSyncToast] = useState<string | null>(null);
+
+  // Officer Authentication State
+  const [currentOfficer, setCurrentOfficer] = useState<OfficerUser | null>(null);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
 
   // States for the 5 outputs
   const [schools, setSchools] = useState(initialSchools);
@@ -88,6 +94,18 @@ export function App() {
     setTimeout(() => setSyncToast(null), 3500);
   };
 
+  const handleLoginOfficer = (officer: OfficerUser) => {
+    setCurrentOfficer(officer);
+    setSyncToast(`ยินดีต้อนรับ: ${officer.name} (${officer.roleTitle})`);
+    setTimeout(() => setSyncToast(null), 3500);
+  };
+
+  const handleLogoutOfficer = () => {
+    setCurrentOfficer(null);
+    setSyncToast('ออกจากระบบเจ้าหน้าที่เรียบร้อยแล้ว');
+    setTimeout(() => setSyncToast(null), 3000);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       {/* Top Navigation */}
@@ -100,6 +118,16 @@ export function App() {
         setIsOnline={setIsOnline}
         offlineQueueCount={offlineLogs.length}
         syncOfflineData={syncOfflineData}
+        currentOfficer={currentOfficer}
+        onOpenLoginModal={() => setIsLoginModalOpen(true)}
+        onLogout={handleLogoutOfficer}
+      />
+
+      {/* Officer Login Modal */}
+      <OfficerLoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onLogin={handleLoginOfficer}
       />
 
       {/* Sync Toast Notification */}
@@ -147,6 +175,22 @@ export function App() {
 
         {activeTab === 'sandbox' && (
           <PolicySandboxView measures={measures} />
+        )}
+
+        {activeTab === 'entry' && (
+          <OfficerDataEntryView
+            currentOfficer={currentOfficer}
+            onOpenLoginModal={() => setIsLoginModalOpen(true)}
+            onLogout={handleLogoutOfficer}
+            schools={schools}
+            setSchools={setSchools}
+            studentRisks={studentRisks}
+            setStudentRisks={setStudentRisks}
+            resources={resources}
+            setResources={setResources}
+            badges={badges}
+            setBadges={setBadges}
+          />
         )}
 
         {activeTab === 'admin' && (
