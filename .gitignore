@@ -18,6 +18,8 @@ pnpm-debug.log*
 .env
 .env.local
 .env.*.local
+backend/.env
+backend/data/
 
 # OS & Editor
 .DS_Store

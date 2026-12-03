@@ -116,7 +116,7 @@ export const initial12Dimensions: EcosystemDimensionMetric[] = [
       'ความพร้อมด้านโครงข่ายอินเทอร์เน็ตยังเหลื่อมล้ำระหว่างโรงเรียนเมืองกับพื้นที่ห่างไกล',
       'ความต้องการสูงในทักษะ Coding, STEM และการประยุกต์ใช้ AI เพื่อการศึกษา',
     ],
-    policyActionNeeded: 'กระจายรถโมบายล์ดิจิทัล (Digital Mobile Lab Van) พร้อมสัญญาณ Starlink ให้บริการ 14 โรงเรียน',
+    policyActionNeeded: 'กระจายรถโมบายล์ดิจิทัล (Digital Mobile Lab Van) พร้อมสัญญาณ Starlink ให้บริการ 30 โรงเรียน',
   },
   {
     dimensionNumber: 10,

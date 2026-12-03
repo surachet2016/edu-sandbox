@@ -21,8 +21,10 @@ import {
   Users, 
   Download,
   MapPin,
-  Target
+  Target,
+  FileSpreadsheet
 } from 'lucide-react';
+import { DataExchangeDropzone } from './DataExchangeDropzone';
 
 interface Props {
   currentOfficer: OfficerUser | null;
@@ -59,7 +61,7 @@ export const OfficerDataEntryView: React.FC<Props> = ({
   learningSpaces,
   setLearningSpaces,
 }) => {
-  const [activeFormTab, setActiveFormTab] = useState<'school' | 'ews' | 'resource' | 'badge' | 'cohort' | 'space'>('school');
+  const [activeFormTab, setActiveFormTab] = useState<'upload' | 'school' | 'ews' | 'resource' | 'badge' | 'cohort' | 'space'>('upload');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -432,6 +434,24 @@ export const OfficerDataEntryView: React.FC<Props> = ({
     setSpaceCurriculum('');
   };
 
+  // Auto-sync school selectors if currentOfficer is bound to a specific school
+  React.useEffect(() => {
+    if (currentOfficer?.schoolName) {
+      setStudentSchool(currentOfficer.schoolName);
+      setResourceOwnerSchool(currentOfficer.schoolName);
+      setCohortSchool(currentOfficer.schoolName);
+      const existing = schools.find((s) => s.name === currentOfficer.schoolName);
+      if (existing) {
+        setSchoolName(existing.name);
+        setDistrict(existing.district);
+        if (existing.affiliation) setAffiliation(existing.affiliation);
+        setStudentCount(existing.studentCount);
+        setDirectorName(existing.directorName || '');
+        setCoordinatorName(existing.coordinatorName || '');
+      }
+    }
+  }, [currentOfficer, schools]);
+
   // Export Data Handler
   const handleExportData = () => {
     const exportData = {
@@ -496,7 +516,7 @@ export const OfficerDataEntryView: React.FC<Props> = ({
             </div>
             <h3 className="font-bold text-sm text-slate-900 mb-1">ข้อมูลสถานศึกษา</h3>
             <p className="text-xs text-slate-500">
-              ลงทะเบียนและแก้ไขข้อมูล 14 โรงเรียนนำร่องใน จ.นราธิวาส พร้อมสำรวจระดับความพร้อมด้านนวัตกรรม
+              ลงทะเบียนและแก้ไขข้อมูล {schools.length} โรงเรียนนำร่องใน จ.นราธิวาส พร้อมสำรวจระดับความพร้อมด้านนวัตกรรม
             </p>
           </div>
 
@@ -597,6 +617,21 @@ export const OfficerDataEntryView: React.FC<Props> = ({
       {/* Main Tabs for Data Entry */}
       <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-2 scrollbar-none">
         <button
+          onClick={() => setActiveFormTab('upload')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+            activeFormTab === 'upload'
+              ? 'bg-gradient-to-r from-blue-700 to-indigo-700 text-white shadow-md shadow-indigo-200 ring-2 ring-indigo-300'
+              : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200'
+          }`}
+        >
+          <FileSpreadsheet className="w-4 h-4 text-indigo-500" />
+          <span>📥 แนบไฟล์ & นำเข้า Excel (Data Exchange)</span>
+          <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black">
+            แนะนำ
+          </span>
+        </button>
+
+        <button
           onClick={() => setActiveFormTab('school')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
             activeFormTab === 'school'
@@ -668,6 +703,22 @@ export const OfficerDataEntryView: React.FC<Props> = ({
           <span>6. ทุนชุมชนและแหล่งเรียนรู้ ({learningSpaces.length})</span>
         </button>
       </div>
+
+      {/* =================================================================== */}
+      {/* TAB 0: DATA EXCHANGE DROPZONE (BATCH FILE UPLOAD & TEMPLATES) */}
+      {/* =================================================================== */}
+      {activeFormTab === 'upload' && (
+        <DataExchangeDropzone
+          currentOfficer={currentOfficer}
+          schools={schools}
+          setSchools={setSchools}
+          studentRisks={studentRisks}
+          setStudentRisks={setStudentRisks}
+          cohortStudents={cohortStudents}
+          setCohortStudents={setCohortStudents}
+          showToast={showToast}
+        />
+      )}
 
       {/* =================================================================== */}
       {/* TAB 1: SCHOOL REGISTRY FORM */}
@@ -756,6 +807,9 @@ export const OfficerDataEntryView: React.FC<Props> = ({
                   </option>
                   <option value="สำนักงานเขตพื้นที่การศึกษาประถมศึกษานราธิวาส เขต 2">
                     สพป. นราธิวาส เขต 2
+                  </option>
+                  <option value="สำนักงานเขตพื้นที่การศึกษาประถมศึกษานราธิวาส เขต 3">
+                    สพป. นราธิวาส เขต 3
                   </option>
                   <option value="สำนักงานคณะกรรมการส่งเสริมการศึกษาเอกชน (สช.)">
                     สช. (โรงเรียนเอกชนสอนศาสนาอิสลาม)
@@ -1048,11 +1102,19 @@ export const OfficerDataEntryView: React.FC<Props> = ({
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   โรงเรียนที่สังกัด *
+                  {currentOfficer?.schoolName && (
+                    <span className="ml-1 text-[10px] text-emerald-700 font-normal bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                      🔒 กำหนดตามสิทธิ์สถานศึกษาของท่าน
+                    </span>
+                  )}
                 </label>
                 <select
                   value={studentSchool}
+                  disabled={Boolean(currentOfficer?.schoolName)}
                   onChange={(e) => setStudentSchool(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500 bg-white"
+                  className={`w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500 ${
+                    currentOfficer?.schoolName ? 'bg-slate-100 text-slate-600 cursor-not-allowed font-medium' : 'bg-white'
+                  }`}
                 >
                   {schools.map((s) => (
                     <option key={s.id} value={s.name}>
@@ -1295,11 +1357,19 @@ export const OfficerDataEntryView: React.FC<Props> = ({
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   โรงเรียนเจ้าของทรัพยากร
+                  {currentOfficer?.schoolName && (
+                    <span className="ml-1 text-[10px] text-emerald-700 font-normal bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                      🔒 กำหนดตามสิทธิ์สถานศึกษาของท่าน
+                    </span>
+                  )}
                 </label>
                 <select
                   value={resourceOwnerSchool}
+                  disabled={Boolean(currentOfficer?.schoolName)}
                   onChange={(e) => setResourceOwnerSchool(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+                  className={`w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                    currentOfficer?.schoolName ? 'bg-slate-100 text-slate-600 cursor-not-allowed font-medium' : 'bg-white'
+                  }`}
                 >
                   {schools.map((s) => (
                     <option key={s.id} value={s.name}>
@@ -1519,11 +1589,19 @@ export const OfficerDataEntryView: React.FC<Props> = ({
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   โรงเรียนที่สังกัด *
+                  {currentOfficer?.schoolName && (
+                    <span className="ml-1 text-[10px] text-emerald-700 font-normal bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                      🔒 กำหนดตามสิทธิ์สถานศึกษาของท่าน
+                    </span>
+                  )}
                 </label>
                 <select
                   value={cohortSchool}
+                  disabled={Boolean(currentOfficer?.schoolName)}
                   onChange={(e) => setCohortSchool(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                  className={`w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                    currentOfficer?.schoolName ? 'bg-slate-100 text-slate-600 cursor-not-allowed font-medium' : 'bg-white'
+                  }`}
                 >
                   {schools.map((s) => (
                     <option key={s.id} value={s.name}>

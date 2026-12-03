@@ -5,7 +5,8 @@ import type {
   CommunityLearningSpace, 
   DSSPolicyScenario,
   School,
-  StudentRiskProfile
+  StudentRiskProfile,
+  OfficerUser
 } from '../types';
 import { 
   Compass, 
@@ -27,6 +28,7 @@ interface Props {
   dssScenarios: DSSPolicyScenario[];
   schools: School[];
   studentRisks: StudentRiskProfile[];
+  currentOfficer?: OfficerUser | null;
 }
 
 export const ExecutiveDSSView: React.FC<Props> = ({
@@ -36,11 +38,28 @@ export const ExecutiveDSSView: React.FC<Props> = ({
   dssScenarios,
   schools,
   studentRisks,
+  currentOfficer,
 }) => {
   const [activeTab, setActiveTab] = useState<'radar' | 'cohort' | 'spaces' | 'simulator'>('radar');
   const [dimensionFilter, setDimensionFilter] = useState<'all' | 'critical' | 'moderate' | 'healthy'>('all');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(dssScenarios[0]?.id || '');
   const [budgetSlider, setBudgetSlider] = useState<number>(10.5); // Million THB
+  const [cohortSchoolFilter, setCohortSchoolFilter] = useState<string>(
+    currentOfficer?.schoolName || 'all'
+  );
+
+  React.useEffect(() => {
+    if (currentOfficer?.schoolName) {
+      setCohortSchoolFilter(currentOfficer.schoolName);
+    } else {
+      setCohortSchoolFilter('all');
+    }
+  }, [currentOfficer]);
+
+  const displayedCohort = cohortStudents.filter((st) => {
+    if (cohortSchoolFilter === 'all') return true;
+    return st.schoolName === cohortSchoolFilter;
+  });
 
   // Metrics calculations
   const totalStudents = schools.reduce((acc, s) => acc + s.studentCount, 0);
@@ -94,7 +113,7 @@ export const ExecutiveDSSView: React.FC<Props> = ({
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
               <span className="text-[11px] text-slate-300 block font-medium">สถานศึกษานำร่อง</span>
               <span className="text-2xl font-black text-white mt-1 block">
-                {schools.length} <span className="text-xs font-normal text-blue-300">แห่ง (9 อำเภอ)</span>
+                {schools.length} <span className="text-xs font-normal text-blue-300">แห่ง (11 อำเภอ)</span>
               </span>
               <span className="text-[10px] text-emerald-400 font-semibold mt-1 block">
                 นร. ในระบบ {totalStudents.toLocaleString()} คน
@@ -331,7 +350,31 @@ export const ExecutiveDSSView: React.FC<Props> = ({
                   ติดตามผลสัมฤทธิ์ก่อน-หลัง (Pre/Post Test), สมรรถนะ 4 มิติ และการจัดทำแผนเส้นทางชีวิต (Life Pathway Plan)
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {currentOfficer?.schoolName && (
+                  <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs">
+                    <button
+                      onClick={() => setCohortSchoolFilter(currentOfficer.schoolName!)}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                        cohortSchoolFilter === currentOfficer.schoolName
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      🏫 เฉพาะ {currentOfficer.schoolName}
+                    </button>
+                    <button
+                      onClick={() => setCohortSchoolFilter('all')}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                        cohortSchoolFilter === 'all'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      🏢 รวมทั้ง {schools.length} โรงเรียน
+                    </button>
+                  </div>
+                )}
                 <div className="text-right">
                   <span className="text-[11px] text-slate-400 block">ความก้าวหน้าผลสัมฤทธิ์</span>
                   <span className="font-black text-indigo-600 text-sm">
@@ -379,7 +422,7 @@ export const ExecutiveDSSView: React.FC<Props> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {cohortStudents.map((st) => (
+                  {displayedCohort.map((st) => (
                     <tr key={st.id} className="hover:bg-slate-50">
                       <td className="py-2.5 px-3">
                         <span className="font-bold text-slate-900 block">{st.nameMasked}</span>
@@ -584,7 +627,7 @@ export const ExecutiveDSSView: React.FC<Props> = ({
                   <span className="text-xl font-black text-blue-600 mt-1 block">
                     {Math.round(selectedScenario.affectedStudentsCount * Math.sqrt(budgetSlider / selectedScenario.budgetMln)).toLocaleString()} คน
                   </span>
-                  <span className="text-[10px] text-slate-400">ใน 14 โรงเรียนนำร่อง</span>
+                  <span className="text-[10px] text-slate-400">ใน {schools.length} โรงเรียนนำร่อง</span>
                 </div>
               </div>
             </div>

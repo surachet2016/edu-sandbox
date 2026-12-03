@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { UserRole, CompetencyNode, OfficerUser } from './types';
+import type { UserRole, CompetencyNode, OfficerUser, SupportedLanguage } from './types';
 import { 
   initialSchools, 
   initialCompetencies, 
@@ -24,12 +24,15 @@ import { PolicySandboxView } from './components/PolicySandboxView';
 import { ExecutiveDSSView } from './components/ExecutiveDSSView';
 import { AdminManagementView } from './components/AdminManagementView';
 import { OfficerDataEntryView } from './components/OfficerDataEntryView';
+import { SchoolRagChatView } from './components/SchoolRagChatView';
 import { OfficerLoginModal } from './components/OfficerLoginModal';
+import { UserManualModal } from './components/UserManualModal';
 import { ShieldCheck } from 'lucide-react';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<string>('adaptive');
   const [role, setRole] = useState<UserRole>('teacher');
+  const [currentLang, setCurrentLang] = useState<SupportedLanguage>('th');
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [offlineLogs, setOfflineLogs] = useState<string[]>([]);
   const [syncToast, setSyncToast] = useState<string | null>(null);
@@ -37,6 +40,9 @@ export function App() {
   // Officer Authentication State
   const [currentOfficer, setCurrentOfficer] = useState<OfficerUser | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
+
+  // User Manual Modal State
+  const [isManualModalOpen, setIsManualModalOpen] = useState<boolean>(false);
 
   // States for the 5 outputs
   const [schools, setSchools] = useState(initialSchools);
@@ -134,6 +140,9 @@ export function App() {
         currentOfficer={currentOfficer}
         onOpenLoginModal={() => setIsLoginModalOpen(true)}
         onLogout={handleLogoutOfficer}
+        onOpenManualModal={() => setIsManualModalOpen(true)}
+        currentLang={currentLang}
+        onLanguageChange={setCurrentLang}
       />
 
       {/* Officer Login Modal */}
@@ -141,6 +150,14 @@ export function App() {
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
         onLogin={handleLoginOfficer}
+      />
+
+      {/* User Manual Modal */}
+      <UserManualModal
+        isOpen={isManualModalOpen}
+        onClose={() => setIsManualModalOpen(false)}
+        onSelectTab={(tabId) => setActiveTab(tabId)}
+        onSwitchRole={(newRole) => setRole(newRole)}
       />
 
       {/* Sync Toast Notification */}
@@ -160,6 +177,8 @@ export function App() {
             onUpdateCompetency={handleUpdateCompetency}
             isOnline={isOnline}
             addOfflineLog={addOfflineLog}
+            currentLang={currentLang}
+            onLanguageChange={setCurrentLang}
           />
         )}
 
@@ -168,6 +187,7 @@ export function App() {
             schools={schools}
             studentRisks={studentRisks}
             onInterveneStudent={handleInterveneStudent}
+            currentOfficer={currentOfficer}
           />
         )}
 
@@ -198,6 +218,19 @@ export function App() {
             dssScenarios={dssScenarios}
             schools={schools}
             studentRisks={studentRisks}
+            currentOfficer={currentOfficer}
+          />
+        )}
+
+        {activeTab === 'rag' && (
+          <SchoolRagChatView
+            schools={schools}
+            studentRisks={studentRisks}
+            cohortStudents={cohortStudents}
+            resources={resources}
+            currentOfficer={currentOfficer}
+            onOpenLoginModal={() => setIsLoginModalOpen(true)}
+            currentLang={currentLang}
           />
         )}
 
@@ -245,9 +278,15 @@ export function App() {
           <div className="flex items-center gap-2">
             <span className="font-extrabold text-slate-800">EDU-Sandbox Platform</span>
             <span>•</span>
-            <span>จังหวัดนราธิวาส (พื้นที่นำร่อง • ปัตตานีและยะลารอการเข้าร่วม)</span>
+            <span>จังหวัดนราธิวาส (พื้นที่นวัตกรรมการศึกษา • {schools.length} โรงเรียนนำร่อง)</span>
           </div>
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => setIsManualModalOpen(true)}
+              className="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer flex items-center gap-1"
+            >
+              📖 คู่มือการใช้งานระบบ
+            </button>
             <span className="inline-flex items-center gap-1 text-slate-600">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               มาตรฐานความปลอดภัย PDPA

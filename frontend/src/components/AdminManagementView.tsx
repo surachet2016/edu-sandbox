@@ -336,16 +336,31 @@ export const AdminManagementView: React.FC<Props> = ({
                 {schools.map((school) => (
                   <tr key={school.id} className="hover:bg-slate-50">
                     <td className="px-3 py-3 font-mono font-bold text-slate-600">
-                      {school.code}
+                      <div>{school.code}</div>
+                      {school.pilotYear && (
+                        <div className="text-[10px] text-slate-400 font-normal">ปีเริ่ม {school.pilotYear}</div>
+                      )}
                     </td>
                     <td className="px-3 py-3 font-semibold text-slate-900">
-                      {school.name}
+                      <div>{school.name}</div>
+                      <div className="text-[10px] text-slate-500 font-normal mt-0.5 space-y-0.5">
+                        {school.directorName && <div><span className="font-medium text-slate-600">ผู้บริหาร:</span> {school.directorName}</div>}
+                        {school.coordinatorName && <div className="text-slate-400"><span className="font-medium text-slate-500">ประสานงาน:</span> {school.coordinatorName}</div>}
+                      </div>
                     </td>
                     <td className="px-3 py-3 text-slate-600">
-                      จ.{school.province} (อ.{school.district})
+                      <div>จ.{school.province} (อ.{school.district})</div>
+                      {school.subdistrict && school.subdistrict !== '-' && (
+                        <div className="text-[10px] text-slate-400">ต.{school.subdistrict}</div>
+                      )}
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex flex-col gap-1 items-start">
+                        {school.curriculumModel && school.curriculumModel !== '-' && (
+                          <span className="px-2 py-0.5 rounded text-[10px] bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">
+                            {school.curriculumModel}
+                          </span>
+                        )}
                         {school.isCoreSchool ? (
                           <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">
                             ★ Core School (แกนนำ)
@@ -358,6 +373,11 @@ export const AdminManagementView: React.FC<Props> = ({
                         {school.status === 'disabled' && (
                           <span className="px-1.5 py-0.2 rounded text-[9px] bg-slate-200 text-slate-600 font-semibold">
                             รอเข้าร่วม (Disabled)
+                          </span>
+                        )}
+                        {school.status === 'withdrawn' && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] bg-rose-100 text-rose-700 font-bold border border-rose-200">
+                            ✕ ถอนตัวออกจากโครงการ (Withdrawn)
                           </span>
                         )}
                       </div>
@@ -856,9 +876,7 @@ export const AdminManagementView: React.FC<Props> = ({
                     onChange={(e) => setNewSchoolProvince(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300"
                   >
-                    <option value="นราธิวาส">นราธิวาส (Active Pilot)</option>
-                    <option value="ปัตตานี" disabled>ปัตตานี (ยังไม่เปิดรับ / Disabled)</option>
-                    <option value="ยะลา" disabled>ยะลา (ยังไม่เปิดรับ / Disabled)</option>
+                    <option value="นราธิวาส">นราธิวาส (Active Sandbox)</option>
                   </select>
                 </div>
 

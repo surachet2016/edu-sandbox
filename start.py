@@ -25,6 +25,7 @@ def main():
     print(f"🎓 EDU-Sandbox Starter (Southern Border Provinces)")
     print(f"==================================================")
 
+    process = None
     if is_port_in_use(PORT):
         print(f"✅ Port {PORT} is already running!")
     else:
@@ -32,14 +33,11 @@ def main():
         # Start Vite dev server
         process = subprocess.Popen(
             ["npm", "run", "dev", "--", "--host"],
-            cwd=FRONTEND_DIR,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
+            cwd=FRONTEND_DIR
         )
 
-        # Wait up to 5 seconds for port to become active
-        for _ in range(10):
+        # Wait up to 10 seconds for port to become active
+        for _ in range(20):
             time.sleep(0.5)
             if is_port_in_use(PORT):
                 break
@@ -53,6 +51,16 @@ def main():
         print(f"Please open your browser manually and visit: {URL}")
 
     print("Server is active. Press Ctrl+C to stop.")
+    try:
+        if process:
+            process.wait()
+        else:
+            while True:
+                time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nStopping server...")
+        if process:
+            process.terminate()
 
 if __name__ == "__main__":
     main()
